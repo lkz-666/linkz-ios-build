@@ -1,0 +1,16 @@
+name: Health Check
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/healthcheck.yml'
+
+jobs:
+  ping:
+    name: Ping (linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Hello
+        run: echo "linkz ci alive at $(date -u +%FT%TZ)"
