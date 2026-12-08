@@ -1,0 +1,13 @@
+{
+  "name": "LinkZ 个人机会成本测算站",
+  "short_name": "机会成本",
+  "description": "记录每一笔消费，测算它的机会成本，让冲动消费看得见代价。",
+  "start_url": "/?sharecode=JEQBDKZYBE",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1a2e",
+  "icons": [
+    { "src": "/icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512x512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

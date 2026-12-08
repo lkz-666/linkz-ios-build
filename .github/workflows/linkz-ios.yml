@@ -1,0 +1,75 @@
+name: LinkZ iOS Build
+
+# 每 6 天自动跑一次（GitHub cron 用 UTC：09:00 UTC = 北京时间 17:00）
+# 产出「未签名 IPA」，由本机 Sideloadly 用免费 Apple ID 重签并装到手机
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 */6 * *"
+  push:
+    paths:
+      - 'linkz-ios/**'
+      - 'web/**'
+      - '.github/workflows/linkz-ios.yml'
+
+jobs:
+  build:
+    name: Build unsigned IPA
+    runs-on: macos-14
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show repo layout
+        run: ls -la && ls -la web linkz-ios 2>/dev/null | head -40
+
+      - name: Generate Xcode project
+        working-directory: linkz-ios
+        run: |
+          if [ ! -d "LinkZ.xcodeproj" ]; then
+            brew install xcodegen
+            xcodegen generate
+          fi
+          ls -la
+
+      - name: Build app (unsigned)
+        working-directory: linkz-ios
+        run: |
+          set -o pipefail
+          xcodebuild -project LinkZ.xcodeproj -scheme LinkZ \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            build | xcpretty
+
+      - name: Package unsigned IPA
+        working-directory: linkz-ios
+        run: |
+          APP=$(find build/dd/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          echo "App bundle: $APP"
+          rm -rf build/Payload && mkdir -p build/Payload
+          cp -R "$APP" build/Payload/
+          cd build && zip -qry ../LinkZ-unsigned.ipa Payload
+          cd ..
+          ls -la LinkZ-unsigned.ipa
+          shasum -a 256 LinkZ-unsigned.ipa | tee LinkZ-unsigned.ipa.sha256
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LinkZ-unsigned-ipa
+          path: linkz-ios/LinkZ-unsigned.ipa
+          retention-days: 30
+
+      - name: Upload web build (站点快照)
+        uses: actions/upload-artifact@v4
+        with:
+          name: LinkZ-web
+          path: web/
+          retention-days: 30
+          if-no-files-found: ignore

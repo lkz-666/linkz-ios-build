@@ -1,0 +1,41 @@
+# 用 XcodeGen 从源码生成 Xcode 工程（可选，方便 CI 里只跑命令行构建）
+# 用法：brew install xcodegen && cd linkz-ios && xcodegen generate
+name: LinkZ
+options:
+  bundleIdPrefix: com.linkz
+  deploymentTarget:
+    iOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  LinkZ:
+    type: application
+    platform: iOS
+    sources:
+      - path: LinkZ
+        excludes:
+          - "Info.plist"
+    settings:
+      base:
+        PRODUCT_NAME: LinkZ
+        PRODUCT_BUNDLE_IDENTIFIER: com.linkz.opportunity
+        INFOPLIST_FILE: LinkZ/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+schemes:
+  LinkZ:
+    build:
+      targets:
+        LinkZ: all
+    run:
+      config: Debug
+    archive:
+      config: Release
