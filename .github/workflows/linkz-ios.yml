@@ -15,9 +15,9 @@ on:
 jobs:
   build:
     name: Build unsigned IPA
-    # 该账号不支持 arm64 macOS runner（报 'macos-14-arm64-* is not supported'），
-    # 公开仓库使用 Intel 版 macos-13 免费
-    runs-on: macos-13
+    # macOS 13/14 镜像已被 GitHub 移除（任务会永远排队），当前可用的是 macos-15 系列
+    # 公开仓库使用 macOS runner 免费
+    runs-on: macos-15
     timeout-minutes: 30
     permissions:
       contents: read

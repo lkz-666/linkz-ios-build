@@ -1,0 +1,35 @@
+# Cirrus CI 备用方案：公开仓库免费提供 macOS runner
+# 触发：推送到 main 时自动构建未签名 IPA
+macos_instance:
+  image: ghcr.io/cirruslabs/macos-monterey-base:latest
+  cpu_count: 4
+  memory: 8G
+
+build_unsigned_ipa_task:
+  name: Build unsigned LinkZ IPA
+  env:
+    HOMEBREW_NO_AUTO_UPDATE: "1"
+  create_script:
+    - echo ">> 生成 Xcode 工程"
+    - cd linkz-ios && brew install xcodegen && xcodegen generate && cd ..
+  build_script:
+    - echo ">> 编译（不签名）"
+    - cd linkz-ios
+    - set -o pipefail
+    - xcodebuild -project LinkZ.xcodeproj -scheme LinkZ \
+        -configuration Release -sdk iphoneos \
+        -derivedDataPath build/dd \
+        CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+        CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" \
+        build | xcpretty
+    - APP=$(find build/dd/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+    - echo ">> 打包未签名 IPA: $APP"
+    - rm -rf build/Payload && mkdir -p build/Payload
+    - cp -R "$APP" build/Payload/
+    - cd build && zip -qry ../LinkZ-unsigned.ipa Payload && cd ..
+    - ls -la LinkZ-unsigned.ipa
+    - shasum -a 256 LinkZ-unsigned.ipa
+  artifacts:
+    - name: LinkZ-unsigned-ipa
+      type: file
+      path: linkz-ios/LinkZ-unsigned.ipa
