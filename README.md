@@ -5,7 +5,7 @@
 ```
 ┌ 你的桌面网页（LinkZ 记账站）
 │      ↓ 复制进仓库 web/
-├ GitHub 仓库（已 Fork 的 iOS 打包仓库）
+├ GitHub 仓库（lkz-666/linkz-ios-build，私有）
 │    ├── linkz-ios/          壳工程（Swift + Z 字标图标 + 启动屏）
 │    ├── web/                记账网页快照
 │    └── .github/workflows/linkz-ios.yml

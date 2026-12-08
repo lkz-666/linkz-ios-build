@@ -15,7 +15,9 @@ on:
 jobs:
   build:
     name: Build unsigned IPA
-    runs-on: macos-14
+    # 免费账号（私有仓库）只能用 Intel 版 macOS runner；macos-14/15 的 arm64 runner
+    # 仅对公开仓库免费，这里保持仓库私有 → 用 macos-13
+    runs-on: macos-13
     permissions:
       contents: read
     steps:
