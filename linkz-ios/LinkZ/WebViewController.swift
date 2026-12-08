@@ -190,7 +190,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         webView?.removeObserver(self, forKeyPath: "estimatedProgress")
     }
 
-    override func observeValue(for keyPath: String?, of object: Any?,
+    override func observeValue(forKeyPath keyPath: String?, of object: Any?,
                                change: [NSKeyValueChangeKey: Any]?,
                                context: UnsafeMutableRawPointer?) {
         if keyPath == "estimatedProgress" {
